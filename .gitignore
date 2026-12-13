@@ -1,0 +1,65 @@
+# Python & Sanal Ortam
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Ortam Değişkenleri ve Gizli Anahtarlar
+.env
+.env.*
+!.env.example
+
+# SUMO Simülasyon Çıktıları ve Geçici Dosyalar
+# (Ağ/senaryo tanım dosyaları olan .net.xml, .rou.xml, .sumocfg repoda kalır)
+outputs/
+results/
+logs/
+*tripinfo*.xml
+*queue*.xml
+*summary*.xml
+*fcd*.xml
+*emission*.xml
+*stats*.xml
+*.trips.xml
+*.alt.xml
+*.netccfg
+*.log
+sumo-gui.settings.xml.bak
+
+# Spark, Kafka & Veri Hattı Geçici Dosyaları
+spark-warehouse/
+metastore_db/
+derby.log
+checkpoints/
+tmp/
+*.parquet
+*.orc
+*.csv
+*.jfr
+*.hprof
+
+# Docker, ClickHouse & Grafana Kalıcı Hacimleri (Volumes)
+data/
+volumes/
+clickhouse-data/
+kafka-data/
+grafana-data/
+
+# IDE & Editörler (VS Code, PyCharm, IntelliJ)
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+
+# Windows & macOS Sistem Dosyaları
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
