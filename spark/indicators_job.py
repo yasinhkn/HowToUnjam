@@ -39,10 +39,10 @@ parsed = (raw.select(F.from_json(F.col("value").cast("string"), schema).alias("d
 agg = (parsed.withWatermark("event_time", "10 seconds")
        .groupBy(F.window("event_time", f"{WIN} seconds"),
                 "junction", "tls_id", "scenario", "mode", "seed")
-       .agg(F.avg("queue_length").alias("avg_queue"),
-            F.avg("waiting_time").alias("avg_waiting"),
-            F.avg("mean_speed").alias("avg_speed"),
-            F.avg("occupancy").alias("avg_occupancy"),
+       .agg(F.coalesce(F.avg("queue_length"), F.lit(0.0)).alias("avg_queue"),
+            F.coalesce(F.avg("waiting_time"), F.lit(0.0)).alias("avg_waiting"),
+            F.coalesce(F.avg("mean_speed"), F.lit(0.0)).alias("avg_speed"),
+            F.coalesce(F.avg("occupancy"), F.lit(0.0)).alias("avg_occupancy"),
             F.count("*").alias("n_records"),
             F.max("ts_produced_ms").alias("last_ts_produced_ms"))
        .select(F.col("window.start").alias("window_start"),
