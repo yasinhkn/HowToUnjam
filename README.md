@@ -13,4 +13,4 @@ Gerçek zamanlı trafik akışı analizi ve adaptif sinyal kontrolü simülasyon
 1. py -3.11 -m venv .venv ve sanal ortamı etkinleştirin.
 2. pip install -r requirements.txt ile bağımlılıkları kurun.
 3. .env.example dosyasını .env olarak kopyalayın.
-4. Altyapı servisleri için docker compose -f infra/docker-compose.yml up -d çalıştırın.
+4. Altyapı servisleri için docker compose -f infra/docker-compose.yml --env-file .env up -d
