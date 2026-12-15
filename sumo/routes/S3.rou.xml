@@ -14,11 +14,11 @@
   <flow id="S3_side_K2_16" type="car" from="8017745#0" to="-441110979" begin="0" end="400" probability="0.016667" departLane="best" departSpeed="max"/>
   <flow id="S3_side_K3_19" type="car" from="-9524041#3" to="-441110979" begin="0" end="400" probability="0.011111" departLane="best" departSpeed="max"/>
   <flow id="S3_side_K3_22" type="car" from="-10271288" to="225754245" begin="0" end="400" probability="0.011111" departLane="best" departSpeed="max"/>
-  <flow id="S3_side_K1_11" type="car" from="441110978" to="225754245" begin="400" end="900" probability="0.034722" departLane="best" departSpeed="max"/>
-  <flow id="S3_side_K1_14" type="car" from="-225770233#1" to="225754245" begin="400" end="900" probability="0.034722" departLane="best" departSpeed="max"/>
-  <flow id="S3_side_K2_17" type="car" from="8017745#0" to="-441110979" begin="400" end="900" probability="0.055556" departLane="best" departSpeed="max"/>
-  <flow id="S3_side_K3_20" type="car" from="-9524041#3" to="-441110979" begin="400" end="900" probability="0.034722" departLane="best" departSpeed="max"/>
-  <flow id="S3_side_K3_23" type="car" from="-10271288" to="225754245" begin="400" end="900" probability="0.034722" departLane="best" departSpeed="max"/>
+  <flow id="S3_side_K1_11" type="car" from="441110978" to="225754245" begin="400" end="900" probability="0.069444" departLane="best" departSpeed="max"/>
+  <flow id="S3_side_K1_14" type="car" from="-225770233#1" to="225754245" begin="400" end="900" probability="0.069444" departLane="best" departSpeed="max"/>
+  <flow id="S3_side_K2_17" type="car" from="8017745#0" to="-441110979" begin="400" end="900" probability="0.111111" departLane="best" departSpeed="max"/>
+  <flow id="S3_side_K3_20" type="car" from="-9524041#3" to="-441110979" begin="400" end="900" probability="0.069444" departLane="best" departSpeed="max"/>
+  <flow id="S3_side_K3_23" type="car" from="-10271288" to="225754245" begin="400" end="900" probability="0.069444" departLane="best" departSpeed="max"/>
   <flow id="S3_side_K1_12" type="car" from="441110978" to="225754245" begin="900" end="1200" probability="0.011111" departLane="best" departSpeed="max"/>
   <flow id="S3_side_K1_15" type="car" from="-225770233#1" to="225754245" begin="900" end="1200" probability="0.011111" departLane="best" departSpeed="max"/>
   <flow id="S3_side_K2_18" type="car" from="8017745#0" to="-441110979" begin="900" end="1200" probability="0.016667" departLane="best" departSpeed="max"/>
