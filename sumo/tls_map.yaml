@@ -1,0 +1,11 @@
+corridor_name: Hoşdere Caddesi
+junctions:
+  K1:
+    tls_id: cluster_2345240875_308826292_4622053952_4622053954
+    links: 9
+  K2:
+    tls_id: cluster_4622053955_4622053956_4622053957_4622053958
+    links: 9
+  K3:
+    tls_id: cluster_12862006207_305208272_4622053966_4622053968_#1more
+    links: 12
