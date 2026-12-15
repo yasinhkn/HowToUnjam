@@ -1,0 +1,4 @@
+# Öncelik programlarında toplam yeşil süresinin öncelikli faza giden payı
+priority_share: 0.65
+# Hiçbir yeşil faz bu değerin altına düşmez (saniye)
+min_green: 15

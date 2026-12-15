@@ -10,6 +10,13 @@ __pycache__/
 .ruff_cache/
 .mypy_cache/
 
+#Sumo Dosyaları
+sumo/net.net.xml
+sumo/net_report.txt
+sumo/tmp_*.net.xml
+sumo/overpass_cache*.json
+sumo/overpass_manual.json
+
 # Ortam Değişkenleri ve Gizli Anahtarlar
 .env
 .env.*
