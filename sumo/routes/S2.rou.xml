@@ -14,11 +14,11 @@
   <flow id="S2_side_K2_22" type="car" from="8017745#0" to="-441110979" begin="0" end="1200" probability="0.016667" departLane="best" departSpeed="max"/>
   <flow id="S2_side_K3_23" type="car" from="-9524041#3" to="-441110979" begin="0" end="1200" probability="0.011111" departLane="best" departSpeed="max"/>
   <flow id="S2_side_K3_24" type="car" from="-10271288" to="225754245" begin="0" end="1200" probability="0.011111" departLane="best" departSpeed="max"/>
-  <flow id="S2_main_east_2" type="car" from="-231674409#8" to="225754245" begin="300" end="900" probability="0.063194" departLane="best" departSpeed="max"/>
-  <flow id="S2_main_east_5" type="car" from="11269336" to="225754245" begin="300" end="900" probability="0.054167" departLane="best" departSpeed="max"/>
-  <flow id="S2_main_east_8" type="car" from="-12963903#2" to="225754245" begin="300" end="900" probability="0.027083" departLane="best" departSpeed="max"/>
-  <flow id="S2_main_east_11" type="car" from="11269336" to="9524041#3" begin="300" end="900" probability="0.018056" departLane="best" departSpeed="max"/>
-  <flow id="S2_main_east_14" type="car" from="-12963903#2" to="25412589#2" begin="300" end="900" probability="0.018056" departLane="best" departSpeed="max"/>
+  <flow id="S2_main_east_2" type="car" from="-231674409#8" to="225754245" begin="300" end="900" probability="0.087500" departLane="best" departSpeed="max"/>
+  <flow id="S2_main_east_5" type="car" from="11269336" to="225754245" begin="300" end="900" probability="0.075000" departLane="best" departSpeed="max"/>
+  <flow id="S2_main_east_8" type="car" from="-12963903#2" to="225754245" begin="300" end="900" probability="0.037500" departLane="best" departSpeed="max"/>
+  <flow id="S2_main_east_11" type="car" from="11269336" to="9524041#3" begin="300" end="900" probability="0.025000" departLane="best" departSpeed="max"/>
+  <flow id="S2_main_east_14" type="car" from="-12963903#2" to="25412589#2" begin="300" end="900" probability="0.025000" departLane="best" departSpeed="max"/>
   <flow id="S2_main_east_3" type="car" from="-231674409#8" to="225754245" begin="900" end="1200" probability="0.034028" departLane="best" departSpeed="max"/>
   <flow id="S2_main_east_6" type="car" from="11269336" to="225754245" begin="900" end="1200" probability="0.029167" departLane="best" departSpeed="max"/>
   <flow id="S2_main_east_9" type="car" from="-12963903#2" to="225754245" begin="900" end="1200" probability="0.014583" departLane="best" departSpeed="max"/>
