@@ -4,7 +4,7 @@ Gerçek zamanlı trafik akışı analizi ve adaptif sinyal kontrolü simülasyon
 
 ## Ortam ve Sürümler
 - **Python:** 3.11
-- **SUMO:** Eclipse SUMO 1.29.0 (	raci==1.29.0, sumolib==1.29.0)
+- **SUMO:** Eclipse SUMO 1.29.0 (traci==1.29.0, sumolib==1.29.0)
 - **Kafka:** apache/kafka:3.8.0 (KRaft)
 - **Spark:** 3.5.3
 - **ClickHouse / Grafana:** Sabit Docker imaj etiketleri (infra/docker-compose.yml)

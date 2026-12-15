@@ -32,10 +32,12 @@ for k, j in tmap["junctions"].items():
     small = total_green - big
     g1, g2 = green_idx
 
+    # SUMO, ek dosyada EN SON tanımlanan programı başlangıçta aktif yapar;
+    # sabit zamanlı referans program ("fixed") bu yüzden en sonda olmalı.
     variants = {
-        "fixed": {},
         "prio_g1": {g1: big, g2: small},
         "prio_g2": {g1: small, g2: big},
+        "fixed": {},
     }
     for pid, override in variants.items():
         lines.append(f'  <tlLogic id="{tls.getID()}" type="static" programID="{pid}" offset="0">')
