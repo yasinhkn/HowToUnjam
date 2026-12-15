@@ -1,10 +1,4 @@
 <additional>
-  <tlLogic id="cluster_2345240875_308826292_4622053952_4622053954" type="static" programID="fixed" offset="0">
-    <phase duration="40" state="GggrrrGGg"/>
-    <phase duration="5" state="yyyrrrGyy"/>
-    <phase duration="40" state="rrrGGgGrr"/>
-    <phase duration="5" state="rrryyyGrr"/>
-  </tlLogic>
   <tlLogic id="cluster_2345240875_308826292_4622053952_4622053954" type="static" programID="prio_g1" offset="0">
     <phase duration="52" state="GggrrrGGg"/>
     <phase duration="5" state="yyyrrrGyy"/>
@@ -17,11 +11,11 @@
     <phase duration="52" state="rrrGGgGrr"/>
     <phase duration="5" state="rrryyyGrr"/>
   </tlLogic>
-  <tlLogic id="cluster_4622053955_4622053956_4622053957_4622053958" type="static" programID="fixed" offset="0">
-    <phase duration="42" state="GggrrrGGg"/>
-    <phase duration="3" state="yyyrrrGyy"/>
-    <phase duration="42" state="rrrGGgGrr"/>
-    <phase duration="3" state="rrryyyGrr"/>
+  <tlLogic id="cluster_2345240875_308826292_4622053952_4622053954" type="static" programID="fixed" offset="0">
+    <phase duration="40" state="GggrrrGGg"/>
+    <phase duration="5" state="yyyrrrGyy"/>
+    <phase duration="40" state="rrrGGgGrr"/>
+    <phase duration="5" state="rrryyyGrr"/>
   </tlLogic>
   <tlLogic id="cluster_4622053955_4622053956_4622053957_4622053958" type="static" programID="prio_g1" offset="0">
     <phase duration="55" state="GggrrrGGg"/>
@@ -35,11 +29,11 @@
     <phase duration="55" state="rrrGGgGrr"/>
     <phase duration="3" state="rrryyyGrr"/>
   </tlLogic>
-  <tlLogic id="cluster_12862006207_305208272_4622053966_4622053968_#1more" type="static" programID="fixed" offset="0">
-    <phase duration="42" state="rrrGggrrrGGg"/>
-    <phase duration="3" state="rrryyyrrryyy"/>
-    <phase duration="42" state="GGgrrrGggrrr"/>
-    <phase duration="3" state="yyyrrryyyrrr"/>
+  <tlLogic id="cluster_4622053955_4622053956_4622053957_4622053958" type="static" programID="fixed" offset="0">
+    <phase duration="42" state="GggrrrGGg"/>
+    <phase duration="3" state="yyyrrrGyy"/>
+    <phase duration="42" state="rrrGGgGrr"/>
+    <phase duration="3" state="rrryyyGrr"/>
   </tlLogic>
   <tlLogic id="cluster_12862006207_305208272_4622053966_4622053968_#1more" type="static" programID="prio_g1" offset="0">
     <phase duration="55" state="rrrGggrrrGGg"/>
@@ -51,6 +45,12 @@
     <phase duration="29" state="rrrGggrrrGGg"/>
     <phase duration="3" state="rrryyyrrryyy"/>
     <phase duration="55" state="GGgrrrGggrrr"/>
+    <phase duration="3" state="yyyrrryyyrrr"/>
+  </tlLogic>
+  <tlLogic id="cluster_12862006207_305208272_4622053966_4622053968_#1more" type="static" programID="fixed" offset="0">
+    <phase duration="42" state="rrrGggrrrGGg"/>
+    <phase duration="3" state="rrryyyrrryyy"/>
+    <phase duration="42" state="GGgrrrGggrrr"/>
     <phase duration="3" state="yyyrrryyyrrr"/>
   </tlLogic>
 </additional>
