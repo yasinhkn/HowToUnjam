@@ -81,6 +81,9 @@ services:
       CLICKHOUSE_USER: ${CLICKHOUSE_USER}
       CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
       SPARK_WINDOW_SECONDS: ${SPARK_WINDOW_SECONDS}
+      SPARK_WATERMARK_SECONDS: ${SPARK_WATERMARK_SECONDS:-2}
+      SPARK_TRIGGER_SECONDS: ${SPARK_TRIGGER_SECONDS:-1}
+      SPARK_SHUFFLE_PARTITIONS: ${SPARK_SHUFFLE_PARTITIONS:-4}
     volumes:
       - ../spark:/app
     command:
@@ -94,6 +97,24 @@ services:
       - --conf
       - spark.sql.session.timeZone=UTC
       - /app/indicators_job.py
+
+  events-sink:
+    build: ../consumer
+    container_name: howtounjam-events-sink
+    restart: unless-stopped
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      clickhouse:
+        condition: service_healthy
+    environment:
+      KAFKA_BOOTSTRAP: kafka:29092
+      TOPIC_EVENTS: ${KAFKA_TOPIC_EVENTS}
+      CLICKHOUSE_HOST: clickhouse
+      CLICKHOUSE_PORT: 8123
+      CLICKHOUSE_DB: ${CLICKHOUSE_DB}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
 
   grafana:
     image: grafana/grafana:11.3.0

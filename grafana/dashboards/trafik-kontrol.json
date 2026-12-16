@@ -71,7 +71,7 @@
           "editorType": "sql",
           "format": 1,
           "queryType": "table",
-          "rawSql": "SELECT junction, argMax(avg_queue, window_end) AS avg_queue\nFROM traffic.indicators\nWHERE window_end >= now() - INTERVAL 1 MINUTE\nGROUP BY junction\nORDER BY junction",
+          "rawSql": "SELECT junction, sum(q) AS avg_queue FROM (\n  SELECT junction, grp, argMax(avg_queue, window_end) AS q\n  FROM traffic.indicators\n  WHERE window_end >= now() - INTERVAL 1 MINUTE\n  GROUP BY junction, grp\n) GROUP BY junction ORDER BY junction",
           "refId": "A"
         }
       ]
@@ -106,7 +106,7 @@
           "editorType": "sql",
           "format": 1,
           "queryType": "table",
-          "rawSql": "SELECT junction AS Kavsak, argMax(new_plan, event_time) AS Plan\nFROM traffic.control_events\nGROUP BY junction\nORDER BY junction",
+          "rawSql": "SELECT junction AS Kavsak, argMax(new_program, event_time) AS Plan\nFROM traffic.control_events\nGROUP BY junction\nORDER BY junction",
           "refId": "A"
         }
       ]
@@ -170,7 +170,7 @@
           "editorType": "sql",
           "format": 0,
           "queryType": "timeseries",
-          "rawSql": "SELECT window_end AS time, junction, avg_queue\nFROM traffic.indicators\nWHERE window_end >= $__fromTime AND window_end <= $__toTime\nORDER BY time",
+          "rawSql": "SELECT window_end AS time, junction, sum(avg_queue) AS avg_queue\nFROM traffic.indicators\nWHERE window_end >= $__fromTime AND window_end <= $__toTime\nGROUP BY time, junction\nORDER BY time",
           "refId": "A"
         }
       ]
@@ -235,7 +235,7 @@
           "editorType": "sql",
           "format": 0,
           "queryType": "timeseries",
-          "rawSql": "SELECT window_end AS time, junction, avg_waiting\nFROM traffic.indicators\nWHERE window_end >= $__fromTime AND window_end <= $__toTime\nORDER BY time",
+          "rawSql": "SELECT window_end AS time, junction, avg(avg_waiting) AS avg_waiting\nFROM traffic.indicators\nWHERE window_end >= $__fromTime AND window_end <= $__toTime\nGROUP BY time, junction\nORDER BY time",
           "refId": "A"
         }
       ]
@@ -270,7 +270,7 @@
           "editorType": "sql",
           "format": 1,
           "queryType": "table",
-          "rawSql": "SELECT event_time AS Zaman, junction AS Kavsak, old_plan AS Eski, new_plan AS Yeni, reason AS Neden\nFROM traffic.control_events\nWHERE event_time >= $__fromTime AND event_time <= $__toTime\nORDER BY event_time DESC",
+          "rawSql": "SELECT event_time AS Zaman, junction AS Kavsak, old_program AS Eski, new_program AS Yeni, level AS Seviye, reason AS Neden\nFROM traffic.control_events\nWHERE event_time >= $__fromTime AND event_time <= $__toTime\nORDER BY event_time DESC",
           "refId": "A"
         }
       ]
@@ -335,7 +335,7 @@
           "editorType": "sql",
           "format": 0,
           "queryType": "timeseries",
-          "rawSql": "SELECT ts AS time, junction, e2e_ms\nFROM traffic.latency_log\nWHERE ts >= $__fromTime AND ts <= $__toTime\nORDER BY time",
+          "rawSql": "SELECT ts AS time, junction, latency_ms\nFROM traffic.latency_log\nWHERE ts >= $__fromTime AND ts <= $__toTime\nORDER BY time",
           "refId": "A"
         }
       ]
@@ -396,7 +396,7 @@
           "editorType": "sql",
           "format": 1,
           "queryType": "table",
-          "rawSql": "SELECT avg(e2e_ms) AS ortalama_ms, quantile(0.95)(e2e_ms) AS p95_ms\nFROM traffic.latency_log\nWHERE ts >= $__fromTime AND ts <= $__toTime",
+          "rawSql": "SELECT avg(latency_ms) AS ortalama_ms, quantile(0.95)(latency_ms) AS p95_ms\nFROM traffic.latency_log\nWHERE ts >= $__fromTime AND ts <= $__toTime",
           "refId": "A"
         }
       ]
@@ -461,7 +461,7 @@
           "editorType": "sql",
           "format": 0,
           "queryType": "timeseries",
-          "rawSql": "SELECT window_end AS time, junction,\n       toUnixTimestamp64Milli(processed_at) - last_ts_produced_ms AS spark_latency_ms\nFROM traffic.indicators\nWHERE window_end >= $__fromTime AND window_end <= $__toTime\nORDER BY time",
+          "rawSql": "SELECT window_end AS time, junction,\n       max(toUnixTimestamp64Milli(processed_at) - last_ts_produced_ms) AS spark_latency_ms\nFROM traffic.indicators\nWHERE window_end >= $__fromTime AND window_end <= $__toTime\nGROUP BY time, junction\nORDER BY time",
           "refId": "A"
         }
       ]
@@ -665,7 +665,7 @@
           "editorType": "sql",
           "format": 0,
           "queryType": "timeseries",
-          "rawSql": "SELECT toStartOfMinute(window_end) AS time, junction, count() AS windows\nFROM traffic.indicators\nWHERE window_end >= $__fromTime AND window_end <= $__toTime\nGROUP BY time, junction\nORDER BY time",
+          "rawSql": "SELECT toStartOfMinute(window_end) AS time, junction, uniqExact(window_end) AS windows\nFROM traffic.indicators\nWHERE window_end >= $__fromTime AND window_end <= $__toTime\nGROUP BY time, junction\nORDER BY time",
           "refId": "A"
         }
       ]
@@ -687,5 +687,5 @@
   "timezone": "browser",
   "title": "Trafik Kontrol Paneli",
   "uid": "trafik-kontrol-ana",
-  "version": 2
+  "version": 3
 }
