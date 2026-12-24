@@ -25,7 +25,7 @@ sumo/overpass_manual.json
 # SUMO Simülasyon Çıktıları ve Geçici Dosyalar
 # (Ağ/senaryo tanım dosyaları olan .net.xml, .rou.xml, .sumocfg repoda kalır)
 outputs/
-results/
+/results/
 logs/
 *tripinfo*.xml
 *queue*.xml
