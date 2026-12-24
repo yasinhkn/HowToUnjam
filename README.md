@@ -36,9 +36,9 @@ flowchart LR
 
 | Senaryo | Tür | Trafik Kurgusu (0–1200 sn talep penceresi) |
 | :--- | :--- | :--- |
-| **S1** | Normal trafik (baz) | Ana cadde doğu `350`, batı `300`; yan sokaklar `K1: 80`, `K2: 60`, `K3: 80` araç/saat |
-| **S2** | Ana yönde talep artışı | 300–900. sn arasında doğu yönü `350 → 900` araç/saat, diğer akışlar baz seviyede |
-| **S3** | Yan sokak bozulması | 400–900. sn arasında üç yan sokakta eşzamanlı artış (`K1: 80→500`, `K2: 60→400`, `K3: 80→500` araç/saat) |
+| **Normal trafik** | Normal trafik (baz) | Ana cadde doğu `350`, batı `300`; yan sokaklar `K1: 80`, `K2: 60`, `K3: 80` araç/saat |
+| **Ana yönde artış** | Ana yönde talep artışı | 300–900. sn arasında doğu yönü `350 → 900` araç/saat, diğer akışlar baz seviyede |
+| **Yan sokak yoğunluğu** | Yan sokak bozulması | 400–900. sn arasında üç yan sokakta eşzamanlı artış (`K1: 80→500`, `K2: 60→400`, `K3: 80→500` araç/saat) |
 
 ## Sinyal Programları ve Eşik Kontrol Mantığı
 
@@ -100,6 +100,12 @@ docker compose --env-file .env -f infra/docker-compose.yml --profile sim run --r
   --scenario S2 --mode adaptive --seed 1 --speed 1
 ```
 
+**Grafana görünümü (tüm zaman dilimleri, 23.12 22:01 – 24.12 04:04):**
+
+![Grafana paneli, tüm zaman dilimleri](docs/img/05_grafana_tum_zaman.png)
+
+**Temiz kurulum:** Depo klonlanıp boş veri volume’larıyla kurulduğunda servisler tek Docker Compose komutuyla başlamış, adaptif koşu çalışmış ve Grafana paneli veriyle dolmuştur; klonlama sorun oluşturmamaktadır.
+
 ### 4. Tüm deney matrisini çalıştırma (3 senaryo × 2 mod × 5 seed = 30 koşu)
 
 ```bash
@@ -142,9 +148,9 @@ Grafana, `grafana/provisioning/datasources/clickhouse.yml` dosyasındaki provisi
 
 ### Sistem Metrikleri ve Veri Sürekliliği Kanıtı
 
-`docs/results/latency.csv`, 15 canlı adaptif koşudan 481 uygulanmış kontrol olayını içerir. Bu verilerden hesaplanan ortalama SUMO üretiminden köprüye ulaşmaya kadar olan pipeline gecikmesi **5,54 sn** (p95: **6,01 sn**), çevrim başını bekleme **28,72 sn**, uçtan uca gecikme **34,26 sn** (p95: **89,00 sn**) olarak ölçülmüştür. Senaryo bazında uçtan uca ortalamalar **S1: 31,04 sn**, **S2: 34,29 sn** ve **S3: 36,92 sn**'dir. Ham akış hızı 3 kavşak × 2 grup × saniyede 1 kayıt = **6 kayıt/sn** olup 15 canlı koşu sonunda ClickHouse `traffic.indicators` tablosuna toplam **27.162** pencere satırı yazılmıştır.
+`docs/results/latency.csv`, 15 canlı adaptif koşudan 481 uygulanmış kontrol olayını içerir. Bu verilerden hesaplanan ortalama SUMO üretiminden köprüye ulaşmaya kadar olan pipeline gecikmesi **5,54 sn** (p95: **6,01 sn**), çevrim başını bekleme **28,72 sn**, uçtan uca gecikme **34,26 sn** (p95: **89,00 sn**) olarak ölçülmüştür. Senaryo bazında uçtan uca ortalamalar **Normal trafik: 31,04 sn**, **Ana yönde artış: 34,29 sn** ve **Yan sokak yoğunluğu: 36,92 sn**'dir. Ham akış hızı 3 kavşak × 2 grup × saniyede 1 kayıt = **6 kayıt/sn** olup 15 canlı koşu sonunda ClickHouse `traffic.indicators` tablosuna toplam **27.162** pencere satırı yazılmıştır.
 
-**Pencere sürekliliği:** Tam bir dakikada her kavşak/grup için 12 pencere beklenir. Grafana’daki *Akış sürekliliği* paneli (`docs/img/05_grafana_s2.png`) dakikaların çoğunda 12 değerini, bazı dakikalarda ise düşüş gösterir. Panel `g1`/`g2` ayrımı yapmaz; grup bazında kontrol için aşağıdaki sorgu kullanılır:
+**Pencere sürekliliği:** Tam bir dakikada her kavşak/grup için 12 pencere beklenir. Grafana’daki *Akış sürekliliği* paneli (`docs/img/05_grafana_tum_zaman.png`) dakikaların çoğunda 12 değerini, bazı dakikalarda ise düşüş gösterir. Panel `g1`/`g2` ayrımı yapmaz; grup bazında kontrol için aşağıdaki sorgu kullanılır:
 
 ```sql
 -- Bir koşunun tam dakika aralığını UTC olarak girin (ilk/son kısmi dakikaları dahil etmeyin).
@@ -199,24 +205,24 @@ ORDER BY e.minute_utc, e.junction, e.grp;
 
 | Senaryo | Metrik | Sabit Zamanlı | Adaptif | İyileşme % (+ = adaptif iyi) |
 | :--- | :--- | :---: | :---: | :---: |
-| **S1** | Ortalama bekleme süresi (s) | 52.9 ± 7.3 | 41.6 ± 6.1 | **+21.2** |
-| **S1** | Ortalama toplam kuyruk uzunluğu (m) | 78.2 ± 16.0 | 61.6 ± 14.1 | **+21.2** |
-| **S1** | Ortalama seyahat süresi (s) | 192.3 ± 9.4 | 176.8 ± 7.7 | **+8.1** |
-| **S1** | Throughput (araç/saat) | 721.5 ± 61.4 | 720.4 ± 56.0 | \-0.1 |
-| **S1** | Ortalama hız (km/sa) | 28.1 ± 1.4 | 30.0 ± 1.5 | **+6.8** |
-| **S1** | Araç başına duruş sayısı (adet) | 1.9 ± 0.2 | 1.8 ± 0.2 | **+6.8** |
-| **S2** | Ortalama bekleme süresi (s) | 105.6 ± 31.5 | 92.6 ± 18.1 | **+12.3** |
-| **S2** | Ortalama toplam kuyruk uzunluğu (m) | 198.7 ± 67.4 | 171.9 ± 37.5 | **+13.5** |
-| **S2** | Ortalama seyahat süresi (s) | 259.4 ± 37.7 | 242.3 ± 22.5 | **+6.6** |
-| **S2** | Throughput (araç/saat) | 876.2 ± 37.8 | 877.8 ± 40.1 | +0.2 |
-| **S2** | Ortalama hız (km/sa) | 22.1 ± 2.6 | 23.3 ± 2.0 | **+5.4** |
-| **S2** | Araç başına duruş sayısı (adet) | 2.8 ± 0.3 | 2.5 ± 0.3 | **+8.7** |
-| **S3** | Ortalama bekleme süresi (s) | 127.4 ± 26.8 | 133.6 ± 31.8 | \-4.9 |
-| **S3** | Ortalama toplam kuyruk uzunluğu (m) | 276.8 ± 64.6 | 289.6 ± 73.1 | \-4.6 |
-| **S3** | Ortalama seyahat süresi (s) | 270.5 ± 35.9 | 276.7 ± 37.3 | \-2.3 |
-| **S3** | Throughput (araç/saat) | 994.6 ± 21.9 | 989.3 ± 32.5 | \-0.5 |
-| **S3** | Ortalama hız (km/sa) | 18.0 ± 2.2 | 17.4 ± 2.4 | \-3.1 |
-| **S3** | Araç başına duruş sayısı (adet) | 3.2 ± 0.6 | 3.3 ± 0.5 | \-4.5 |
+| **Normal trafik** | Ortalama bekleme süresi (s) | 52.9 ± 7.3 | 41.6 ± 6.1 | **+21.2** |
+| **Normal trafik** | Ortalama toplam kuyruk uzunluğu (m) | 78.2 ± 16.0 | 61.6 ± 14.1 | **+21.2** |
+| **Normal trafik** | Ortalama seyahat süresi (s) | 192.3 ± 9.4 | 176.8 ± 7.7 | **+8.1** |
+| **Normal trafik** | Throughput (araç/saat) | 721.5 ± 61.4 | 720.4 ± 56.0 | \-0.1 |
+| **Normal trafik** | Ortalama hız (km/sa) | 28.1 ± 1.4 | 30.0 ± 1.5 | **+6.8** |
+| **Normal trafik** | Araç başına duruş sayısı (adet) | 1.9 ± 0.2 | 1.8 ± 0.2 | **+6.8** |
+| **Ana yönde artış** | Ortalama bekleme süresi (s) | 105.6 ± 31.5 | 92.6 ± 18.1 | **+12.3** |
+| **Ana yönde artış** | Ortalama toplam kuyruk uzunluğu (m) | 198.7 ± 67.4 | 171.9 ± 37.5 | **+13.5** |
+| **Ana yönde artış** | Ortalama seyahat süresi (s) | 259.4 ± 37.7 | 242.3 ± 22.5 | **+6.6** |
+| **Ana yönde artış** | Throughput (araç/saat) | 876.2 ± 37.8 | 877.8 ± 40.1 | +0.2 |
+| **Ana yönde artış** | Ortalama hız (km/sa) | 22.1 ± 2.6 | 23.3 ± 2.0 | **+5.4** |
+| **Ana yönde artış** | Araç başına duruş sayısı (adet) | 2.8 ± 0.3 | 2.5 ± 0.3 | **+8.7** |
+| **Yan sokak yoğunluğu** | Ortalama bekleme süresi (s) | 127.4 ± 26.8 | 133.6 ± 31.8 | \-4.9 |
+| **Yan sokak yoğunluğu** | Ortalama toplam kuyruk uzunluğu (m) | 276.8 ± 64.6 | 289.6 ± 73.1 | \-4.6 |
+| **Yan sokak yoğunluğu** | Ortalama seyahat süresi (s) | 270.5 ± 35.9 | 276.7 ± 37.3 | \-2.3 |
+| **Yan sokak yoğunluğu** | Throughput (araç/saat) | 994.6 ± 21.9 | 989.3 ± 32.5 | \-0.5 |
+| **Yan sokak yoğunluğu** | Ortalama hız (km/sa) | 18.0 ± 2.2 | 17.4 ± 2.4 | \-3.1 |
+| **Yan sokak yoğunluğu** | Araç başına duruş sayısı (adet) | 3.2 ± 0.6 | 3.3 ± 0.5 | \-4.5 |
 
 ![Bekleme Süresi ve Yüzde İyileşme](docs/results/bekleme_suresi.png)
 
@@ -232,7 +238,7 @@ ORDER BY e.minute_utc, e.junction, e.grp;
 
 * **İşlenen kayıt hızı:** 3 kavşak × 2 grup × 1 kayıt/sn = **6 kayıt/saniye** (15 canlı koşuda ClickHouse `traffic.indicators` tablosuna toplam **27.162** pencere satırı yazıldı).
 * **Akış sürekliliği:** Bkz. yukarıdaki *Pencere sürekliliği* açıklaması ve SQL sorgusu.
-* **Kısa değerlendirme:** Normal trafikte (**S1**) bekleme süresi ve kuyruk uzunluğu **%21,2**, ana yön talep artışında (**S2**) bekleme **%12,3** ve kuyruk **%13,5** azalmıştır (S2'de seed'ler arası standart sapma da belirgin biçimde daralmıştır). Üç yan sokaktan eşzamanlı aşırı katılımın olduğu **S3** senaryosunda ise her iki yönde eşzamanlı kuyruk birikmesi toplam **52 kez** `prio_g1 ↔ prio_g2` karşılıklı öncelik geçişine yol açtığından (S1'de 2, S2'de 15), tek yön öncelikli sabit eşik kontrolü sabit zamanlı plana göre **%4,9** daha yüksek bekleme üretmiştir.
+* **Kısa değerlendirme:** Normal trafikte (**Normal trafik**) bekleme süresi ve kuyruk uzunluğu **%21,2**, ana yön talep artışında (**Ana yönde artış**) bekleme **%12,3** ve kuyruk **%13,5** azalmıştır (ana yönde artış senaryosunda seed'ler arası standart sapma da belirgin biçimde daralmıştır). Üç yan sokaktan eşzamanlı aşırı katılımın olduğu **Yan sokak yoğunluğu** senaryosunda ise her iki yönde eşzamanlı kuyruk birikmesi toplam **52 kez** `prio_g1 ↔ prio_g2` karşılıklı öncelik geçişine yol açtığından (normal trafik senaryosunda 2, ana yönde artış senaryosunda 15), tek yön öncelikli sabit eşik kontrolü sabit zamanlı plana göre **%4,9** daha yüksek bekleme üretmiştir.
 
 ## Farklı Bir Trafik Ağıyla Kullanım
 
@@ -265,4 +271,4 @@ SUMO (EPL-2.0), OpenStreetMap (ODbL), Apache Kafka, Apache Spark, ClickHouse, Gr
 
 * Spark pencereleri duvar saatine göre 5 sn'dir; canlı deneyler `SPEED=1` gerçek zamanlı hızda yürütülmüştür.
 * Sinyal programları yalnızca 90 sn'lik çevrim başında değiştirildiği için `apply_wait_ms` bir çevrim süresine kadar uzayabilir.
-* Çok yönlü aşırı doygunlukta (S3) sabit eşikli tek yön önceliği kavşakları `prio_g1 ↔ prio_g2` arasında salınıma sokabilmektedir; dinamik yeşil süre tahsisi veya koridor koordinasyonu gelecek çalışma olarak ele alınabilir.
+* Çok yönlü aşırı doygunlukta (yan sokak yoğunluğu) sabit eşikli tek yön önceliği kavşakları `prio_g1 ↔ prio_g2` arasında salınıma sokabilmektedir; dinamik yeşil süre tahsisi veya koridor koordinasyonu gelecek çalışma olarak ele alınabilir.
