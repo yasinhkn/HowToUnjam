@@ -71,6 +71,8 @@ Karar servisi (`decision/`) `traffic.indicators` akışını izler ve yapıland�
 
 ### 1. Ortam hazırlığı
 
+Önce [SUMO 1.29.0](https://sumo.dlr.de) kurun. `sumo` komutu `PATH` üzerinde olmalı ve `SUMO_HOME` ortam değişkeni SUMO kurulum klasörünü göstermelidir (`sumo --version` ile kontrol edin). `pip install -r requirements.txt` yalnızca `traci` ve `sumolib` kütüphanelerini kurar, simülatörü kurmaz.
+
 ```bash
 # Python sanal ortamı (host üzerinden analiz, test veya bridge çalıştırmak için)
 py -3.11 -m venv .venv
@@ -89,7 +91,7 @@ docker compose --env-file .env -f infra/docker-compose.yml up -d --build
 
 Bu komut `kafka`, `kafka-init`, `clickhouse`, `spark`, `events-sink`, `decision` ve `grafana` servislerini ayağa kaldırır.
 
-* **Grafana Dashboard:** `http://localhost:3000` (kullanıcı adı ve şifre `.env` içindedir; ClickHouse veri kaynağı ve *Trafik Kontrol Paneli* otomatik provision edilir).
+* **Grafana:** `http://localhost:3000`. Giriş bilgisi için [Grafana Provisioning ve Erişim](#grafana-provisioning-ve-erişim) bölümüne bakın.
 
 ### 3. Tek bir canlı adaptif koşu çalıştırma (Docker içinde `bridge`)
 
@@ -118,6 +120,77 @@ Her koşu `results/<senaryo>_<mod>_seed<n>/` altına `tripinfo.xml`, `queue.xml`
 ```bash
 pytest decision -q                                       # Karar mantığı ve servis birim testleri
 python -m experiments.loopback --scenarios S1 --seeds 1  # Kafka'sız hızlı kapalı çevrim duman testi
+```
+
+### Akış İşleme ve Spark İşi
+
+`spark/indicators_job.py`, Kafka'daki `traffic.raw` topic'ini Spark Structured Streaming ile tüketir. Mesajlar `ts_produced_ms` alanından UTC event-time değerine çevrilir; `run_id`, senaryo, kavşak ve grup bazında 5 saniyelik pencerelerde kuyruk, bekleme, hız ve doluluk ortalamaları hesaplanır. Her pencere için `n_records` ve en büyük üretim zamanı olan `last_ts_produced_ms` de tutulur. Üretilen göstergeler `foreachBatch` aracılığıyla hem ClickHouse'taki `traffic.indicators` tablosuna yazılır hem de karar servisinin tükettiği `traffic.indicators` Kafka topic'ine yayımlanır. Spark işi karar/eşik mantığını içermez; bu ayrım analiz ve kontrol katmanlarını bağımsız tutar.
+
+Akış ayarları `.env` üzerinden gelir: `SPARK_WINDOW_SECONDS=5`, `SPARK_WATERMARK_SECONDS=2`, `SPARK_TRIGGER_SECONDS=1` ve `SPARK_SHUFFLE_PARTITIONS=4`. Beş saniyelik pencere, saniyede altı ham kayıt üreten akış için kısa ve karşılaştırılabilir gösterge aralığı sağlar. İki saniyelik watermark, geç ulaşan event-time kayıtlarına tolerans tanır; bir saniyelik trigger mikro-batch'lerin düzenli kontrol edilmesini sağlar. Dört shuffle partition, küçük hacimli bu yerel akışta Spark'ın varsayılan yüksek partition sayısının getireceği gereksiz batch maliyetini azaltır.
+
+### ClickHouse Tabloları ve Veri Yazımı
+
+`clickhouse/init/01_tables.sql`, `traffic` veritabanını ve üç `MergeTree` tablosunu oluşturur. `traffic.indicators`, Spark'ın pencere bazlı göstergelerini (SQL ayrılmış kelimesi nedeniyle `group` alanı `grp` olarak saklanır); `traffic.control_events`, köprü tarafından yayımlanan uygulanmış sinyal planı olaylarını; `traffic.latency_log` ise aynı kontrol olaylarından türetilen gecikme ölçümlerini saklar. Tablolar `run_id`, kavşak, grup ve zaman alanları etrafında sıralanır; böylece koşu bazlı inceleme ve zaman serisi sorguları verimli biçimde yapılabilir. Spark `indicators` tablosuna doğrudan yazar. `events-sink` ise Kafka `control.events` topic'ini tüketerek olay ve gecikme kayıtlarını ClickHouse'a toplu yazar ve başarılı yazımdan sonra Kafka offset'ini commit eder.
+
+### Grafana Provisioning ve Erişim
+
+Grafana, `grafana/provisioning/datasources/clickhouse.yml` dosyasındaki provisioning tanımıyla `ClickHouse` adlı varsayılan veri kaynağını oluşturur. Bağlantı Docker ağı içindeki `clickhouse:9000` native protokolünü, `traffic` veritabanını ve `.env` içindeki ClickHouse kullanıcı bilgilerini kullanır. `grafana/provisioning/dashboards/dashboards.yml`, `/var/lib/grafana/dashboards` klasörünü dashboard sağlayıcısı olarak tanımlar; `grafana/dashboards/trafik-kontrol.json` bu klasöre volume ile bağlanır. Böylece veri kaynağı ve dashboard ilk kurulumda elle içe aktarılmadan hazır hâle gelir.
+
+**Giriş:** `http://localhost:3000` (port: `GRAFANA_PORT`). Kullanıcı adı `GRAFANA_ADMIN_USER` (varsayılan `admin`), şifre `GRAFANA_ADMIN_PASSWORD` değeridir; bu değer boşsa yeni kurulumda Grafana varsayılanı `admin` geçerlidir. Mevcut bir `grafana_data` volume’ü ilk kurulumdaki şifreyi korur.
+
+**Uyarı:** `docker compose down -v` ClickHouse ve Grafana verilerini siler.
+
+### Sistem Metrikleri ve Veri Sürekliliği Kanıtı
+
+`docs/results/latency.csv`, 15 canlı adaptif koşudan 481 uygulanmış kontrol olayını içerir. Bu verilerden hesaplanan ortalama SUMO üretiminden köprüye ulaşmaya kadar olan pipeline gecikmesi **5,54 sn** (p95: **6,01 sn**), çevrim başını bekleme **28,72 sn**, uçtan uca gecikme **34,26 sn** (p95: **89,00 sn**) olarak ölçülmüştür. Senaryo bazında uçtan uca ortalamalar **S1: 31,04 sn**, **S2: 34,29 sn** ve **S3: 36,92 sn**'dir. Ham akış hızı 3 kavşak × 2 grup × saniyede 1 kayıt = **6 kayıt/sn** olup 15 canlı koşu sonunda ClickHouse `traffic.indicators` tablosuna toplam **27.162** pencere satırı yazılmıştır.
+
+**Pencere sürekliliği:** Tam bir dakikada her kavşak/grup için 12 pencere beklenir. Grafana’daki *Akış sürekliliği* paneli (`docs/img/05_grafana_s2.png`) dakikaların çoğunda 12 değerini, bazı dakikalarda ise düşüş gösterir. Panel `g1`/`g2` ayrımı yapmaz; grup bazında kontrol için aşağıdaki sorgu kullanılır:
+
+```sql
+-- Bir koşunun tam dakika aralığını UTC olarak girin (ilk/son kısmi dakikaları dahil etmeyin).
+WITH
+    'S2_adaptive_seed1' AS selected_run,
+    toDateTime('2026-12-23 16:41:00', 'UTC') AS start_minute,
+    toDateTime('2026-12-23 17:07:00', 'UTC') AS end_minute,
+    expected AS
+    (
+        SELECT
+            selected_run AS run_id,
+            junction,
+            grp,
+            start_minute + toIntervalMinute(number) AS minute_utc
+        FROM numbers(dateDiff('minute', start_minute, end_minute))
+        CROSS JOIN (SELECT arrayJoin(['K1', 'K2', 'K3']) AS junction)
+        CROSS JOIN (SELECT arrayJoin(['g1', 'g2']) AS grp)
+    ),
+    observed AS
+    (
+        SELECT
+            run_id,
+            junction,
+            grp,
+            toStartOfMinute(window_start) AS minute_utc,
+            uniqExact(window_start) AS windows_seen
+        FROM traffic.indicators
+        WHERE run_id = selected_run
+          AND window_start >= start_minute
+          AND window_start < end_minute
+        GROUP BY run_id, junction, grp, minute_utc
+    )
+SELECT
+    e.run_id,
+    e.junction,
+    e.grp,
+    e.minute_utc,
+    ifNull(o.windows_seen, 0) AS windows_seen,
+    if(windows_seen = 12, 'OK', 'MISSING') AS status
+FROM expected AS e
+LEFT JOIN observed AS o
+    ON e.run_id = o.run_id
+   AND e.junction = o.junction
+   AND e.grp = o.grp
+   AND e.minute_utc = o.minute_utc
+ORDER BY e.minute_utc, e.junction, e.grp;
 ```
 
 ## Deney Sonuçları
@@ -158,8 +231,15 @@ python -m experiments.loopback --scenarios S1 --seeds 1  # Kafka'sız hızlı ka
 | **`latency_ms`** | 34261 ms (\~34,3 sn) | 28999 ms | 89004 ms | 96007 ms | Toplam uçtan uca gecikme (`pipeline_ms + apply_wait_ms`) |
 
 * **İşlenen kayıt hızı:** 3 kavşak × 2 grup × 1 kayıt/sn = **6 kayıt/saniye** (15 canlı koşuda ClickHouse `traffic.indicators` tablosuna toplam **27.162** pencere satırı yazıldı).
-* **Akış sürekliliği:** Koşular süresince dakikada beklenen **12/12** pencere kayıpsız işlenmiştir.
-* **Kısa değerlendirme:** Normal trafikte (**S1**) bekleme süresi ve kuyruk uzunluğu **%21,2**, ana yön talep artışında (**S2**) bekleme **%12,3** ve kuyruk **%13,5** azalmıştır (S2’de seed’ler arası standart sapma da belirgin biçimde daralmıştır). Üç yan sokaktan eşzamanlı aşırı katılımın olduğu **S3** senaryosunda ise her iki yönde eşzamanlı kuyruk birikmesi toplam **52 kez** `prio_g1 ↔ prio_g2` karşılıklı öncelik geçişine yol açtığından (S1’de 2, S2’de 15), tek yön öncelikli sabit eşik kontrolü sabit zamanlı plana göre **%4,9** daha yüksek bekleme üretmiştir.
+* **Akış sürekliliği:** Bkz. yukarıdaki *Pencere sürekliliği* açıklaması ve SQL sorgusu.
+* **Kısa değerlendirme:** Normal trafikte (**S1**) bekleme süresi ve kuyruk uzunluğu **%21,2**, ana yön talep artışında (**S2**) bekleme **%12,3** ve kuyruk **%13,5** azalmıştır (S2'de seed'ler arası standart sapma da belirgin biçimde daralmıştır). Üç yan sokaktan eşzamanlı aşırı katılımın olduğu **S3** senaryosunda ise her iki yönde eşzamanlı kuyruk birikmesi toplam **52 kez** `prio_g1 ↔ prio_g2` karşılıklı öncelik geçişine yol açtığından (S1'de 2, S2'de 15), tek yön öncelikli sabit eşik kontrolü sabit zamanlı plana göre **%4,9** daha yüksek bekleme üretmiştir.
+
+## Farklı Bir Trafik Ağıyla Kullanım
+
+1. `sumo/osm_bbox.osm.xml` dosyasını yeni bölgenin OSM çıkarımıyla değiştirin. `sumo/build_net.sh` içindeki `--tls.unset` kimlikleri bu ağa özeldir, güncelleyin. Üretilen `net.net.xml` dosyasını `net.final.net.xml` olarak kaydedin.
+2. `sumo/tls_map.yaml` içindeki `tls_id` değerlerini yeni kavşaklara göre düzenleyin ve `python sumo/make_tls_programs.py` çalıştırın (her kavşakta iki yeşil faz beklenir).
+3. `sumo/demand.yaml` içindeki kenar çiftlerini güncelleyin ve `python sumo/make_flows.py` çalıştırın.
+4. Eşikleri `decision/config.yaml` üzerinden ayarlayın. Grafana panelleri ve yukarıdaki SQL `K1–K3` adlarını varsayabilir.
 
 ## Klasör Yapısı
 
@@ -169,7 +249,7 @@ clickhouse/   ClickHouse tablo şemaları (indicators, control_events, latency_l
 common/       Ortak ayar yükleyici
 consumer/     control.events -> ClickHouse yazıcı servisi
 decision/     Eşik + hysteresis karar servisi, config.yaml ve pytest testleri
-docs/         Mesaj sözleşmesi ve final analiz çıktıları (docs/results/)
+docs/         Mesaj sözleşmesi, rapor bölümleri, görseller ve analiz çıktıları (docs/results/)
 experiments/  run_all.sh, analyze.py, loopback ve çevrimdışı test araçları
 grafana/      Provisioning yapılandırması ve Trafik Kontrol Paneli JSON
 infra/        Docker Compose orkestrasyonu ve mock üreticiler
