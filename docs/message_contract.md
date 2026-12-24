@@ -47,3 +47,7 @@ Gecikme tanımları:
 - `pipeline_latency_ms` = received_ms − produced_ms (SUMO okuma → komutun köprüye ulaşması)
 - `apply_wait_ms` = applied_ms − received_ms (çevrim başını bekleme)
 - `latency_ms` = applied_ms − produced_ms (uçtan uca)
+
+## Bilinen sınırlama: karar servisinin minimum kontrol aralığı
+
+`traffic.indicators` sözleşmesinde `last_ts_sim` alanı bulunmamaktadır. Karar servisi bu nedenle minimum kontrol aralığı (`min_interval_s`) hesabını SUMO simülasyon saatinden doğrudan yapamaz; mevcut uygulamada aralık duvar saati zaman damgalarından tahmin edilir. Simülasyon hızı gerçek zamanlı hızdan farklı olduğunda veya koşu duraklatıldığında bu tahmin simülasyon zamanı ile birebir örtüşmeyebilir. Bu, mevcut mesaj sözleşmesinin bilinen sınırlamasıdır; teslim sürümünde kod veya mesaj şeması değiştirilmemiştir.
