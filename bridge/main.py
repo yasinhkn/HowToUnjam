@@ -121,7 +121,8 @@ def main():
     traci.start([checkBinary(get("SUMO_BINARY", "sumo")), "-c", get("SUMO_CFG", "sumo/base.sumocfg"),
                  "-r", f"sumo/routes/{a.scenario}.rou.xml", "--seed", str(a.seed),
                  "--tripinfo-output", str(out / "tripinfo.xml"),
-                 "--statistic-output", str(out / "summary.xml"),
+                                  "--statistic-output", str(out / "summary.xml"),
+                 "--queue-output", str(out / "queue.xml"),
                  "--no-step-log", "--no-warnings"])
 
     lanes, length = {}, {}

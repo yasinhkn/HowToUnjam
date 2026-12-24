@@ -1,0 +1,11 @@
+# Eşik tabanlı karar servisi parametreleri (kodda gömülü değil, compose ile dışarıdan bağlanır)
+params:
+  high_in: 5.0            # avg_queue >= bu değer: grup "yüksek" (giriş eşiği)
+  high_out: 2.5           # avg_queue < bu değer: "yüksek"ten çıkış (hysteresis)
+  mid_in: 3.0             # düşük/orta ayrımı (raporlama etiketi)
+  n_windows: 2            # öncelik programı için ardışık pencere sayısı
+  release_windows: 4      # sabit programa dönüş için ardışık pencere sayısı
+  min_interval_s: 90      # iki plan değişikliği arası en az simülasyon saniyesi (1 çevrim)
+  dominance: 0.5          # diğer grubun kuyruğu < dominance x baskın kuyruk
+  release_dominance: 0.8  # bırakma oranı
+  prio_groups: [g1, g2]

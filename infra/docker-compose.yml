@@ -135,6 +135,43 @@ services:
       - ../grafana/dashboards:/var/lib/grafana/dashboards
       - grafana_data:/var/lib/grafana
 
+  decision:
+    build:
+      context: ..
+      dockerfile: decision/Dockerfile
+    container_name: howtounjam-decision
+    restart: unless-stopped
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BOOTSTRAP: kafka:29092
+      TOPIC_INDICATORS: ${KAFKA_TOPIC_INDICATORS}
+      TOPIC_COMMANDS: ${KAFKA_TOPIC_COMMANDS}
+      DECISION_CONFIG: /app/decision/config.yaml
+      DECISION_SPEED_FACTOR: ${ADAPTIVE_SPEED_FACTOR:-1}
+    volumes:
+      - ../decision/config.yaml:/app/decision/config.yaml:ro
+
+  bridge:
+    profiles: ["sim"]          # varsayılan "up" ile başlamaz; koşu başına "run" ile çalışır
+    build:
+      context: ..
+      dockerfile: bridge/Dockerfile
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BOOTSTRAP: kafka:29092
+      TOPIC_RAW: ${KAFKA_TOPIC_RAW}
+      TOPIC_INDICATORS: ${KAFKA_TOPIC_INDICATORS}
+      TOPIC_COMMANDS: ${KAFKA_TOPIC_COMMANDS}
+      TOPIC_EVENTS: ${KAFKA_TOPIC_EVENTS}
+      SPEED_FACTOR: ${ADAPTIVE_SPEED_FACTOR:-1}
+    volumes:
+      - ../sumo:/app/sumo:ro
+      - ../results:/app/results
+
 volumes:
   clickhouse_data:
   grafana_data:
